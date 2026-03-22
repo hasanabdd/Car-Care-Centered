@@ -1,0 +1,112 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Helpers ──────────────────────────────────────────────────────────────
+    function isSignedIn()  { return request.auth != null; }
+    function isOwner(uid)  { return request.auth.uid == uid; }
+    function isAdmin() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // ─── Users ────────────────────────────────────────────────────────────────
+    // Only the owner or an admin may read a user profile (contains email, phone, role)
+    match /users/{userId} {
+      allow read:  if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow write: if isSignedIn() && (isOwner(userId) || isAdmin());
+    }
+
+    // ─── Centers (public business directory) ──────────────────────────────────
+    // Center listings, services, and staff are intentionally public so
+    // unauthenticated visitors can browse the directory.
+    match /centers/{centerId} {
+      allow read:  if true;
+      allow write: if true;
+
+      match /services/{serviceId} {
+        allow read:  if true;
+        allow write: if isSignedIn();
+      }
+      match /staff/{staffId} {
+        allow read:  if true;
+        allow write: if isSignedIn();
+      }
+      // Legacy sub-collection name kept for backwards compatibility
+      match /employees/{employeeId} {
+        allow read:  if true;
+        allow write: if isSignedIn();
+      }
+      // Reviews under centers — authenticated users can create their own
+      match /reviews/{reviewId} {
+        allow read:          if true;
+        allow create:        if isSignedIn() && isOwner(request.resource.data.userId);
+        allow update, delete: if isSignedIn() && (isOwner(resource.data.userId) || isAdmin());
+      }
+    }
+
+    // ─── Bookings ─────────────────────────────────────────────────────────────
+    // Only the customer who made the booking, the center that owns it, or
+    // an admin may read booking data (contains PII: names, vehicle details).
+    match /bookings/{bookingId} {
+      allow read:   if isSignedIn() && (
+                      isOwner(resource.data.userId) ||
+                      isOwner(resource.data.centerId) ||
+                      isAdmin()
+                    );
+      allow create: if isSignedIn() && isOwner(request.resource.data.userId);
+      allow update: if isSignedIn() && (
+                      isOwner(resource.data.userId) ||
+                      isOwner(resource.data.centerId) ||
+                      isAdmin()
+                    );
+      allow delete: if isSignedIn() && isAdmin();
+    }
+
+    // ─── Vehicles ─────────────────────────────────────────────────────────────
+    // Vehicles contain license plates and personal info — owner-only.
+    match /vehicles/{vehicleId} {
+      allow read:          if isSignedIn() && (isOwner(resource.data.userId) || isAdmin());
+      allow create:        if isSignedIn() && isOwner(request.resource.data.userId);
+      allow update, delete: if isSignedIn() && (isOwner(resource.data.userId) || isAdmin());
+    }
+
+    // ─── Reviews (public) ─────────────────────────────────────────────────────
+    // Reviews are displayed publicly on center pages.
+    match /reviews/{reviewId} {
+      allow read:          if true;
+      allow create:        if isSignedIn() && isOwner(request.resource.data.userId);
+      allow update, delete: if isSignedIn() && (isOwner(resource.data.userId) || isAdmin());
+    }
+
+    // ─── Business Applications ────────────────────────────────────────────────
+    // Admins can read/write all; applicants can only see their own.
+    match /business_applications/{appId} {
+      allow read:   if isSignedIn() && (isOwner(resource.data.ownerId) || isAdmin());
+      allow create: if isSignedIn() && isOwner(request.resource.data.ownerId);
+      allow update: if isSignedIn() && isAdmin();
+      allow delete: if isSignedIn() && isAdmin();
+    }
+
+    // ─── Notifications ────────────────────────────────────────────────────────
+    // Users may only read/delete their own notifications.
+    // Create is allowed for signed-in users (business actions write notifications
+    // for customers) but the userId in the document must match the intended recipient.
+    // Admin can always create (for system notifications).
+    match /notifications/{notifId} {
+      allow read, delete: if isSignedIn() && (isOwner(resource.data.userId) || isAdmin());
+      // Business owners write notifications for their customers; require a valid userId field.
+      allow create:       if isSignedIn()
+                          && request.resource.data.userId is string
+                          && request.resource.data.userId.size() > 0;
+      allow update:       if isSignedIn() && (isOwner(resource.data.userId) || isAdmin());
+    }
+
+    // ─── Vehicle History ──────────────────────────────────────────────────────
+    // Vehicle service history is private — only the vehicle owner or admin.
+    match /vehicle_history/{historyId} {
+      allow read:   if isSignedIn() && (isOwner(resource.data.userId) || isAdmin());
+      allow create: if isSignedIn() && isOwner(request.resource.data.userId);
+      allow update, delete: if isSignedIn() && isAdmin();
+    }
+  }
+}

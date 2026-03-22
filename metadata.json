@@ -1,0 +1,7 @@
+{
+  "name": "Car Care Centered",
+  "description": "Premium car care booking platform for Amman, Jordan. Manage your vehicles, track service history, and book appointments with ease.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}

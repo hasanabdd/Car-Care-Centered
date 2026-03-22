@@ -1,0 +1,196 @@
+@import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Syne:wght@400;500;600;700;800&display=swap");
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-syne: "Syne", "Inter", sans-serif;
+
+  /* ── Warm neutral palette ── */
+  --color-background: #F0EBE1;
+  --color-foreground: #1C1A17;
+  --color-primary: #1C1A17;
+  --color-primary-foreground: #F0EBE1;
+  --color-secondary: #E8E2D6;
+  --color-secondary-foreground: #1C1A17;
+  --color-accent: #8B7355;
+  --color-accent-foreground: #F0EBE1;
+  --color-accent-olive: #6B7355;
+  --color-accent-sand: #C4A882;
+  --color-destructive: #C45C3A;
+  --color-destructive-foreground: #F0EBE1;
+  --color-surface: #EAE4D8;
+  --color-card: #F5F1EB;
+  --color-card-foreground: #1C1A17;
+  --color-muted: #D4CCBF;
+  --color-muted-foreground: #7A7168;
+  --color-border: rgba(28,26,23,0.12);
+  --color-input: rgba(28,26,23,0.06);
+  --color-ring: #8B7355;
+
+  /* ── Warm glass tokens ── */
+  --glass-bg: rgba(245,241,235,0.7);
+  --glass-border: rgba(28,26,23,0.1);
+  --glass-blur: blur(24px);
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-fade-up: fade-up 0.7s ease-out forwards;
+}
+
+/* ─── Keyframes ──────────────────────────────────────────── */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(-100% - var(--gap, 1rem))); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-10px); }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes line-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* ─── Utility classes ────────────────────────────────────── */
+.animate-marquee  { animation: marquee var(--duration, 40s) linear infinite; will-change: transform; }
+.animate-float    { animation: float 6s ease-in-out infinite; }
+.animate-fade-up  { animation: fade-up 0.7s ease-out forwards; }
+.animate-spin-slow{ animation: spin-slow 20s linear infinite; }
+.animate-line-grow{ animation: line-grow 0.8s ease-out forwards; transform-origin: left; }
+
+/* Warm shimmer loading skeleton */
+.shimmer {
+  background: linear-gradient(90deg, #EAE4D8 25%, #F0EBE1 50%, #EAE4D8 75%);
+  background-size: 200% auto;
+  animation: shimmer 1.5s infinite;
+}
+
+/* ─── Card styles ────────────────────────────────────────── */
+.warm-card {
+  background: #F5F1EB;
+  border: 1px solid rgba(28,26,23,0.09);
+  box-shadow: 0 2px 20px rgba(28,26,23,0.06);
+}
+
+.warm-card-hover {
+  background: #F5F1EB;
+  border: 1px solid rgba(28,26,23,0.09);
+  box-shadow: 0 2px 20px rgba(28,26,23,0.06);
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+.warm-card-hover:hover {
+  box-shadow: 0 8px 40px rgba(28,26,23,0.12);
+  transform: translateY(-2px);
+}
+
+/* Warm glass card */
+.glass-card {
+  background: rgba(245,241,235,0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(28,26,23,0.1);
+}
+
+.glass-card-strong {
+  background: rgba(245,241,235,0.95);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  border: 1px solid rgba(28,26,23,0.12);
+}
+
+/* ─── Typography helpers ─────────────────────────────────── */
+.heading-serif {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.heading-serif-italic {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.1;
+}
+
+.label-syne {
+  font-family: "Syne", sans-serif;
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+/* ─── Gradient text ──────────────────────────────────────── */
+.gradient-text-warm {
+  background: linear-gradient(135deg, #8B7355, #6B7355);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ─── Divider line ───────────────────────────────────────── */
+.warm-divider {
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(28,26,23,0.2), transparent);
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(28,26,23,0.15); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(28,26,23,0.3); }
+.scrollbar-hide { scrollbar-width: none; }
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+
+/* ─── Base styles ────────────────────────────────────────── */
+@layer base {
+  * { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #F0EBE1;
+    color: #1C1A17;
+    font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+  }
+
+  h4, h5, h6 {
+    font-family: "Syne", sans-serif;
+    font-weight: 600;
+  }
+
+  ::selection {
+    background: rgba(139,115,85,0.25);
+    color: #1C1A17;
+  }
+}
